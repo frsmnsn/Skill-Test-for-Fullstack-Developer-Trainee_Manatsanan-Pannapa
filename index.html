@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do-List — จัดการงานของคุณ</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">✦ To-Do-List</div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-filter="all">
+        <span class="nav-icon">◈</span> ทั้งหมด
+        <span class="badge" id="badge-all">0</span>
+      </button>
+      <button class="nav-btn" data-filter="pending">
+        <span class="nav-icon">○</span> รอดำเนินการ
+        <span class="badge" id="badge-pending">0</span>
+      </button>
+      <button class="nav-btn" data-filter="inprogress">
+        <span class="nav-icon">◑</span> กำลังทำ
+        <span class="badge" id="badge-inprogress">0</span>
+      </button>
+      <button class="nav-btn" data-filter="done">
+        <span class="nav-icon">●</span> เสร็จแล้ว
+        <span class="badge" id="badge-done">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-section">หมวดหมู่</div>
+    <div id="category-list" class="category-list"></div>
+    <button class="add-category-btn" id="addCategoryBtn">+ เพิ่มหมวดหมู่</button>
+
+    <div class="sidebar-bottom">
+      <div class="progress-label">
+        <span>ความคืบหน้าวันนี้</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-title">งานทั้งหมด</h1>
+        <p id="page-date"></p>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="searchInput" placeholder="ค้นหางาน..." />
+        </div>
+        <button class="btn-primary" id="openModalBtn">+ เพิ่มงาน</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="dashboard">
+      <div class="stat-card" style="--accent:#f97316">
+        <div class="stat-num" id="stat-all">0</div>
+        <div class="stat-label">งานทั้งหมด</div>
+      </div>
+      <div class="stat-card" style="--accent:#3b82f6">
+        <div class="stat-num" id="stat-pending">0</div>
+        <div class="stat-label">รอดำเนินการ</div>
+      </div>
+      <div class="stat-card" style="--accent:#a855f7">
+        <div class="stat-num" id="stat-inprogress">0</div>
+        <div class="stat-label">กำลังทำ</div>
+      </div>
+      <div class="stat-card" style="--accent:#22c55e">
+        <div class="stat-num" id="stat-done">0</div>
+        <div class="stat-label">เสร็จแล้ว</div>
+      </div>
+    </section>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <select id="filterCategory">
+        <option value="all">หมวดหมู่ทั้งหมด</option>
+      </select>
+      <select id="sortBy">
+        <option value="newest">ใหม่สุด</option>
+        <option value="deadline">ใกล้ deadline</option>
+        <option value="name">ชื่อ A-Z</option>
+      </select>
+    </div>
+
+    <!-- TASK LIST -->
+    <section class="task-list" id="taskList"></section>
+
+  </main>
+
+  <!-- MODAL ADD/EDIT TASK -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">เพิ่มงานใหม่</h2>
+        <button class="modal-close" id="closeModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>ชื่องาน <span class="required">*</span></label>
+        <input type="text" id="taskTitle" placeholder="ใส่ชื่องาน..." />
+
+        <label>รายละเอียด</label>
+        <textarea id="taskDesc" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+
+        <div class="form-row">
+          <div>
+            <label>หมวดหมู่</label>
+            <select id="taskCategory"></select>
+          </div>
+          <div>
+            <label>สถานะ</label>
+            <select id="taskStatus">
+              <option value="pending">รอดำเนินการ</option>
+              <option value="inprogress">กำลังทำ</option>
+              <option value="done">เสร็จแล้ว</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Deadline</label>
+        <input type="date" id="taskDeadline" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="cancelBtn">ยกเลิก</button>
+        <button class="btn-primary" id="saveTaskBtn">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADD CATEGORY -->
+  <div class="modal-overlay" id="catModalOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>เพิ่มหมวดหมู่</h2>
+        <button class="modal-close" id="closeCatModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>ชื่อหมวดหมู่</label>
+        <input type="text" id="catName" placeholder="เช่น งานบ้าน, เรียน..." />
+        <label>สี</label>
+        <div class="color-picker" id="colorPicker">
+          <div class="color-opt selected" data-color="#f97316" style="background:#f97316"></div>
+          <div class="color-opt" data-color="#3b82f6" style="background:#3b82f6"></div>
+          <div class="color-opt" data-color="#a855f7" style="background:#a855f7"></div>
+          <div class="color-opt" data-color="#22c55e" style="background:#22c55e"></div>
+          <div class="color-opt" data-color="#ec4899" style="background:#ec4899"></div>
+          <div class="color-opt" data-color="#eab308" style="background:#eab308"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="cancelCatBtn">ยกเลิก</button>
+        <button class="btn-primary" id="saveCatBtn">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
